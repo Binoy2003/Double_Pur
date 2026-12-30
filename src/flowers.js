@@ -161,10 +161,10 @@ function lilyPad() {
   return m;
 }
 
-export function makeFlower(name, hasStem) {
+export function makeFlower(name, hasStem, lite = false) {
   const s = SPECIES[name], root = new THREE.Group(), head = new THREE.Group(), live = [];
   root.add(head);
-  const main = petalMesh(name, s.petals[1], s.petals[2]);
+  const main = petalMesh(name, s.petals[1], s.petals[2], lite);
   head.add(main); live.push(main);
   if (s.sepals) { const m = petalMesh('sepal', sepalSpec, s.sepals); head.add(m); live.push(m); }
   const heart = s.heart?.();
@@ -216,15 +216,6 @@ export function makeBalloon() {
   knot.position.y = -1.16;
   const line = new THREE.CatmullRomCurve3([[0, -1.2, 0], [0.09, -1.8, 0.05], [-0.08, -2.4, 0], [0.05, -3.1, 0.04]].map((v) => new THREE.Vector3(...v)));
   head.add(shade(new THREE.Mesh(geo, mat)), knot, shade(new THREE.Mesh(new THREE.TubeGeometry(line, 30, 0.009, 6), std({ color: '#b99a72' }))));
-  root.add(head);
-  return { root, head, setStem() {}, bloom() {} };
-}
-
-export function makePin() {
-  const root = new THREE.Group(), head = new THREE.Group();
-  const mat = new THREE.MeshPhysicalMaterial({ color: '#cf3d5e', roughness: 0.18, clearcoat: 1, envMapIntensity: 0.8 });
-  const pts = [[0, 1.5], [0.5, 1.48], [0.62, 1.36], [0.56, 1.22], [0.34, 1.05], [0.3, 0.62], [0.42, 0.42], [0.8, 0.3], [0.86, 0.18], [0.78, 0.08], [0, 0.06]].map((v) => new THREE.Vector2(...v));
-  head.add(shade(new THREE.Mesh(new THREE.LatheGeometry(pts, 40).rotateX(Math.PI / 2), mat)));
   root.add(head);
   return { root, head, setStem() {}, bloom() {} };
 }

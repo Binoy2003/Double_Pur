@@ -115,15 +115,10 @@ button.btn { font: 600 18px/1.5 var(--body); border: 0; cursor: pointer; }
 .b4 { width: clamp(74px, 10vw, 150px); right: 5%; top: 19%; } .b5 { width: clamp(50px, 7vw, 104px); right: 17%; top: 11%; } .b6 { width: clamp(60px, 8vw, 120px); right: 12%; top: 49%; }
 .w1 { width: clamp(130px, 17vw, 240px); left: 17%; bottom: 60px; } .w2 { width: clamp(150px, 21vw, 300px); left: 50%; translate: -50%; bottom: 10px; } .w3 { width: clamp(120px, 16vw, 230px); right: 17%; bottom: 64px; }
 
-/* pinned note */
-.note { --bg: #fbf1ee; }
-.board { position: relative; width: min(100%, 440px); margin: auto; padding: 26px; border-radius: 14px; border: 12px solid #c79b74; border-color: #d4ab85 #b98a63 #a97a55 #c99f7a; background: radial-gradient(#ecd3d8 1.5px, transparent 2px) 0 0 / 12px 12px, #f4e2e4; box-shadow: inset 0 3px 12px #54203b38, 0 22px 40px #54203b2b; }
-.card { padding: 44px 24px 26px; background: #fffdf6; border-radius: 6px; box-shadow: 0 6px 14px #54203b2e; }
-.note blockquote { font-size: 16.5px; line-height: 1.75; text-align: center; text-wrap: pretty; }
-.note p + p { margin-top: .6em; }
-.pin { width: 30px; left: 50%; translate: -50%; top: 34px; }
-.n1 { width: 118px; left: -54px; bottom: -46px; }
-.n2 { width: 84px; right: -40px; top: -38px; }
+/* flower heart */
+.heart { --bg: #fbeaf0; background: radial-gradient(circle at 50% 46%, #fffaf6, #fbeaf000 62%), var(--bg); text-align: center; padding-block: clamp(70px, 10vh, 120px) 80px; }
+#bunny { position: relative; z-index: 3; display: block; width: min(100%, 680px, 84vh); width: min(100%, 680px, 84svh); aspect-ratio: 1 / .95; margin: 0 auto; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.heart p { margin-top: 10px; font-size: 19px; }
 
 footer { --bg: #f8dfe5; text-align: center; padding-bottom: 0; }
 .big { font-size: clamp(44px, 9vw, 128px); color: #d65a85; text-shadow: 0 -1px 0 #f0a3bb, 0 2px 0 #b64269, 0 4px 0 #983153; margin-bottom: 26px; }
@@ -162,7 +157,7 @@ footer .btn { margin-top: 24px; }
   .bday { padding-bottom: 250px; padding-top: 200px; }
   .b1 { left: 5%; top: 40px; } .b2 { left: 29%; top: 70px; } .b3 { left: 47%; top: 26px; } .b4 { right: 3%; top: 60px; } .b5, .b6 { display: none; }
   .w1 { left: -5%; bottom: 90px; } .w2 { bottom: 14px; } .w3 { right: -5%; bottom: 96px; }
-  .n1 { left: -34px; } .n2 { right: -28px; }
+  .heart { padding-inline: 8px; }
   .ch { padding-bottom: 170px; }
   .ch blockquote { text-align: center; }
   .p1 { left: -14px; bottom: 34px; } .p2 { left: auto; right: 4%; top: 34px; } .p3 { right: -10px; bottom: 26px; }

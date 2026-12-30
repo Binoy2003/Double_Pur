@@ -1,8 +1,9 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { small, rand } from './petals.js';
-import { makeFlower, makeBalloon, makePin, loosePetals } from './flowers.js';
+import { makeFlower, makeBalloon, loosePetals } from './flowers.js';
 import { makeBangles } from './churi.js';
+import { makeHeart } from './heart.js';
 
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const smooth = (x) => x * x * (3 - 2 * x);
@@ -39,7 +40,7 @@ export function createScene(canvas, photos, still) {
   scene.add(wall);
 
   const items = [...document.querySelectorAll('.f')].map((el, i) => {
-    const d = el.dataset, f = d.f === 'balloon' ? makeBalloon() : d.f === 'pin' ? makePin() : makeFlower(d.f, 'stem' in d);
+    const d = el.dataset, f = d.f === 'balloon' ? makeBalloon() : makeFlower(d.f, 'stem' in d);
     scene.add(f.root);
     return { ...f, el, i, kind: d.f, stem: 'stem' in d, now: 'now' in d, rx: +(d.rx ?? 0), ry: +(d.ry ?? 0), z: +(d.z ?? 0), delay: +(d.delay ?? 0), b: still ? 1 : 0, wait: 0 };
   });
@@ -63,6 +64,10 @@ export function createScene(canvas, photos, still) {
   scene.add(bangles.root);
   if (still) bangles.settle();
 
+  const heartBox = document.getElementById('bunny'), heart = makeHeart();
+  scene.add(heart.root);
+  let heartSeen = false;
+
   const N = still ? 0 : small ? 16 : 34, BN = still ? 0 : small ? 50 : 90;
   const dummy = new THREE.Object3D();
   const drift = Array.from({ length: N }, (_, i) => ({ x: rand(i), y: rand(i + 40), z: -140 + rand(i + 80) * 330, s: 15 + rand(i + 3) * 17, v: 22 + rand(i + 6) * 30, a: rand(i + 9) * 6.3, r: 0.35 + rand(i + 12) * 0.8 }));
@@ -74,7 +79,7 @@ export function createScene(canvas, photos, still) {
   let W = 0, H = 0, dist = 1, quality = 1;
   function outline(kind, w, h) {
     if (kind === 'circle') return new THREE.CircleGeometry(w / 2, 96);
-    const s = new THREE.Shape(), x = w / 2, y = h / 2, b = kind === 'card' ? 6 : 34, t = kind === 'arch' ? x : b;
+    const s = new THREE.Shape(), x = w / 2, y = h / 2, b = 34, t = kind === 'arch' ? x : b;
     s.moveTo(-x + b, -y).lineTo(x - b, -y).absarc(x - b, -y + b, b, -Math.PI / 2, 0).lineTo(x, y - t).absarc(x - t, y - t, t, 0, Math.PI / 2)
       .lineTo(-x + t, y).absarc(-x + t, y - t, t, Math.PI / 2, Math.PI).lineTo(-x, -y + b).absarc(-x + b, -y + b, b, Math.PI, Math.PI * 1.5);
     return new THREE.ShapeGeometry(s, 24);
@@ -120,7 +125,14 @@ export function createScene(canvas, photos, still) {
   const place = (o, r, z = 0) => o.position.set(r.left + r.width / 2 - W / 2, H / 2 - r.top - r.height / 2, z);
   let lastY = scrollY, wind = 0, frames = 0, slow = 0;
 
+  // build every shader up front so nothing stutters on first scroll
+  renderer.compileAsync?.(scene, camera);
+
   return {
+    surprise(r) {
+      heart.tap();
+      this.celebrate({ left: r.left, width: r.width, top: r.top + r.height * 0.55 });
+    },
     celebrate(r) {
       if (!burst) return;
       const x = r.left + r.width / 2 - W / 2, y = H / 2 - r.top;
@@ -164,8 +176,6 @@ export function createScene(canvas, photos, still) {
           const rise = still ? 1 : smooth(clamp((vh * 1.15 - r.top) / (vh * 0.8)));
           f.root.position.y += s1 * r.width * 0.09 - (1 - rise) * vh * 0.7;
           f.head.rotation.set(s2 * 0.06 + wind * 0.2, t * 0.12 + f.i, s1 * 0.07 + wind * 0.12);
-        } else if (f.kind === 'pin') {
-          f.head.rotation.set(-0.35, 0.3, 0);
         } else {
           f.head.scale.setScalar(0.62 + 0.38 * f.b);
           f.head.rotation.set(f.rx + s1 * 0.06 + my + wind * 0.22, f.ry + s2 * 0.08 + mx, f.stem ? s1 * 0.04 : f.i + s2 * 0.05 + (1 - f.b) * 1.2);
@@ -190,6 +200,17 @@ export function createScene(canvas, photos, still) {
         g.rotation.set(0.24 + mouse.y * 0.12, 0, -0.05 + mouse.x * 0.1);
         if (!still) bangles.update(smooth(clamp((vh * 0.98 - r.top - h * 0.35) / (vh * 0.42))), t, dt, clamp(dy / 40, -1, 1));
       }
+
+      const hr = heartBox.getBoundingClientRect();
+      heart.root.visible = hr.top < vh + 200 && hr.bottom > -200;
+      if (heart.root.visible) {
+        // gather once it is well in view, scatter again only after it leaves
+        heartSeen = heartSeen || hr.top + hr.height * 0.35 < vh;
+        place(heart.root, hr);
+        heart.root.position.y += hr.width * 0.055;
+        heart.root.scale.setScalar(hr.width * 0.41);
+        heart.update(heartSeen, t, dt, mouse, wind, still);
+      } else heartSeen = false;
 
       if (petals) {
         drift.forEach((d, i) => {

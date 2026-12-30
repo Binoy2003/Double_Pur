@@ -1,5 +1,4 @@
 import '@fontsource/leckerli-one/latin-400.css';
-import '@fontsource/tiro-bangla/bengali-400.css';
 import '@fontsource/tiro-bangla/latin-400.css';
 import '@fontsource-variable/baloo-da-2/index.css';
 import 'lenis/dist/lenis.css';
@@ -37,6 +36,8 @@ document.getElementById('wish').addEventListener('click', (e) => {
   scene?.celebrate(e.currentTarget.getBoundingClientRect());
 });
 
+document.getElementById('bunny').addEventListener('click', (e) => scene?.surprise(e.currentTarget.getBoundingClientRect()));
+
 const lenis = still ? null : new Lenis({ lerp: 0.1, anchors: true });
 
 // Words rise into place as each quote scrolls up the screen.
@@ -51,7 +52,7 @@ const quotes = still ? [] : $$('[data-words]').map((el) => {
   return { el, words: [...el.children], last: -1 };
 });
 
-const photos = $$('[data-occ]').map((el, i) => ({ el, box: el.parentElement, shape: el.dataset.occ, dir: el.closest('.flip') ? -1 : 1, fixed: el.dataset.occ === 'circle' || el.dataset.occ === 'card', rx: 0, ry: 0 }));
+const photos = $$('[data-occ]').map((el, i) => ({ el, box: el.parentElement, shape: el.dataset.occ, dir: el.closest('.flip') ? -1 : 1, fixed: el.dataset.occ === 'circle', rx: 0, ry: 0 }));
 
 const mouse = { x: 0, y: 0, tx: 0, ty: 0 };
 if (matchMedia('(hover: hover)').matches) {

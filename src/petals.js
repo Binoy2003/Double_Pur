@@ -102,8 +102,8 @@ function paint({ stops, edge, stripe, freckles, midrib }) {
 }
 
 // a, b shape the outline: widest point at a / (a + b); b >= .8 gives a pointed tip.
-function shape({ w, a = 0.6, b = 0.5, cup = 0.3, ruffle = 0, notch = 0, base = 0.05 }) {
-  const g = new THREE.PlaneGeometry(2, 1, ...SEG), p = g.attributes.position, uv = g.attributes.uv;
+function shape({ w, a = 0.6, b = 0.5, cup = 0.3, ruffle = 0, notch = 0, base = 0.05 }, seg = SEG) {
+  const g = new THREE.PlaneGeometry(2, 1, ...seg), p = g.attributes.position, uv = g.attributes.uv;
   const peak = (a / (a + b)) ** a * (b / (a + b)) ** b;
   for (let i = 0; i < p.count; i++) {
     const u = p.getX(i), v = 1 - (1 - (p.getY(i) + 0.5)) ** 1.6;
@@ -117,13 +117,15 @@ function shape({ w, a = 0.6, b = 0.5, cup = 0.3, ruffle = 0, notch = 0, base = 0
 }
 
 const cache = new Map();
-function kind(key, spec) {
+function kind(key, spec, lite) {
   if (!cache.has(key)) {
     const mat = new THREE.MeshStandardMaterial({ map: paint(spec), bumpMap: veins(), bumpScale: 0.9, side: THREE.DoubleSide, roughness: spec.rough ?? 0.6, envMapIntensity: 0.14 });
     mat.onBeforeCompile = petalShader;
     cache.set(key, { geo: shape(spec), mat });
   }
-  return cache.get(key);
+  const k = cache.get(key);
+  // small, repeated flowers share the look but use a lighter mesh
+  return lite ? { geo: (k.lite ??= shape(spec, [8, 12])), mat: k.mat } : k;
 }
 
 const M = new THREE.Matrix4(), T = new THREE.Matrix4(), C = new THREE.Color();
@@ -131,8 +133,8 @@ const RAD = Math.PI / 180;
 const backOut = (x) => 1 + 1.9 * (x - 1) ** 3 + 0.9 * (x - 1) ** 2;
 
 // items: { ang, r, z, len, wide, twist, open: [base, tip], bud: [base, tip], order, tint } in degrees
-export function petalMesh(key, spec, items) {
-  const { geo, mat } = kind(key, spec);
+export function petalMesh(key, spec, items, lite = false) {
+  const { geo, mat } = kind(key, spec, lite);
   const g = new THREE.BufferGeometry();
   g.index = geo.index;
   for (const n of ['position', 'normal', 'uv']) g.setAttribute(n, geo.attributes[n]);
