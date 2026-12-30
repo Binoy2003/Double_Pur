@@ -36,8 +36,6 @@ document.getElementById('wish').addEventListener('click', (e) => {
   scene?.celebrate(e.currentTarget.getBoundingClientRect());
 });
 
-document.getElementById('bunny').addEventListener('click', (e) => scene?.surprise(e.currentTarget.getBoundingClientRect()));
-
 const lenis = still ? null : new Lenis({ lerp: 0.1, anchors: true });
 
 // Words rise into place as each quote scrolls up the screen.

@@ -161,10 +161,10 @@ function lilyPad() {
   return m;
 }
 
-export function makeFlower(name, hasStem, lite = false) {
+export function makeFlower(name, hasStem) {
   const s = SPECIES[name], root = new THREE.Group(), head = new THREE.Group(), live = [];
   root.add(head);
-  const main = petalMesh(name, s.petals[1], s.petals[2], lite);
+  const main = petalMesh(name, s.petals[1], s.petals[2]);
   head.add(main); live.push(main);
   if (s.sepals) { const m = petalMesh('sepal', sepalSpec, s.sepals); head.add(m); live.push(m); }
   const heart = s.heart?.();

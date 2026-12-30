@@ -3,7 +3,6 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { small, rand } from './petals.js';
 import { makeFlower, makeBalloon, loosePetals } from './flowers.js';
 import { makeBangles } from './churi.js';
-import { makeHeart } from './heart.js';
 
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const smooth = (x) => x * x * (3 - 2 * x);
@@ -63,10 +62,6 @@ export function createScene(canvas, photos, still) {
   const bangles = makeBangles();
   scene.add(bangles.root);
   if (still) bangles.settle();
-
-  const heartBox = document.getElementById('bunny'), heart = makeHeart();
-  scene.add(heart.root);
-  let heartSeen = false;
 
   const N = still ? 0 : small ? 16 : 34, BN = still ? 0 : small ? 50 : 90;
   const dummy = new THREE.Object3D();
@@ -129,10 +124,6 @@ export function createScene(canvas, photos, still) {
   renderer.compileAsync?.(scene, camera);
 
   return {
-    surprise(r) {
-      heart.tap();
-      this.celebrate({ left: r.left, width: r.width, top: r.top + r.height * 0.55 });
-    },
     celebrate(r) {
       if (!burst) return;
       const x = r.left + r.width / 2 - W / 2, y = H / 2 - r.top;
@@ -200,17 +191,6 @@ export function createScene(canvas, photos, still) {
         g.rotation.set(0.24 + mouse.y * 0.12, 0, -0.05 + mouse.x * 0.1);
         if (!still) bangles.update(smooth(clamp((vh * 0.98 - r.top - h * 0.35) / (vh * 0.42))), t, dt, clamp(dy / 40, -1, 1));
       }
-
-      const hr = heartBox.getBoundingClientRect();
-      heart.root.visible = hr.top < vh + 200 && hr.bottom > -200;
-      if (heart.root.visible) {
-        // gather once it is well in view, scatter again only after it leaves
-        heartSeen = heartSeen || hr.top + hr.height * 0.35 < vh;
-        place(heart.root, hr);
-        heart.root.position.y += hr.width * 0.055;
-        heart.root.scale.setScalar(hr.width * 0.41);
-        heart.update(heartSeen, t, dt, mouse, wind, still);
-      } else heartSeen = false;
 
       if (petals) {
         drift.forEach((d, i) => {
