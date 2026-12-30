@@ -2,6 +2,8 @@
 
 A one-page 3D portfolio in pink: a portrait at the heart of a blooming flower, sunflowers, Bengali churi and drifting petals that respond to scrolling.
 
+Live: https://ananya-das-mehuli.vercel.app
+
 Built with Vite, Three.js and Lenis. All flowers and bangles are modelled in code.
 
 ```
