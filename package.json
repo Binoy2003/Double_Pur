@@ -10,7 +10,7 @@
   },
   "dependencies": {
     "@fontsource-variable/baloo-da-2": "^6.0.2",
-    "@fontsource/cherry-bomb-one": "^6.0.1",
+    "@fontsource/leckerli-one": "^6.0.0",
     "@fontsource/tiro-bangla": "^6.0.2",
     "lenis": "^1.3.32",
     "three": "^0.188.0"

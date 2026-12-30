@@ -1,4 +1,4 @@
-import '@fontsource/cherry-bomb-one/latin-400.css';
+import '@fontsource/leckerli-one/latin-400.css';
 import '@fontsource/tiro-bangla/bengali-400.css';
 import '@fontsource/tiro-bangla/latin-400.css';
 import '@fontsource-variable/baloo-da-2/index.css';
@@ -15,6 +15,28 @@ const start = new Date(2025, 1, 22), now = new Date();
 const days = Math.round((new Date(now.getFullYear(), now.getMonth(), now.getDate()) - start) / 864e5);
 if (days > 0) document.getElementById('days').textContent = days.toLocaleString('en');
 
+// Countdown to 21 July, counted in Bangladesh time (UTC+6, no daylight saving).
+const DHAKA = 6 * 36e5;
+const cells = Object.fromEntries($$('[data-u]').map((el) => [el.dataset.u, el]));
+const bdayLine = document.getElementById('bday-line'), bdayText = bdayLine.textContent;
+function countdown() {
+  const local = new Date(Date.now() + DHAKA), y = local.getUTCFullYear();
+  const today = local.getUTCMonth() === 6 && local.getUTCDate() === 21;
+  let next = Date.UTC(y, 6, 21) - DHAKA;
+  if (next < Date.now()) next = Date.UTC(y + 1, 6, 21) - DHAKA;
+  const s = today ? 0 : Math.floor((next - Date.now()) / 1000);
+  const v = { days: Math.floor(s / 86400), hours: Math.floor(s / 3600) % 24, minutes: Math.floor(s / 60) % 60, seconds: s % 60 };
+  for (const k in v) { const n = k === 'days' ? String(v[k]) : String(v[k]).padStart(2, '0'); if (cells[k].textContent !== n) cells[k].textContent = n; }
+  const line = today ? 'It is today. Happy birthday, Mehuli!' : bdayText;
+  if (bdayLine.textContent !== line) bdayLine.textContent = line;
+}
+countdown();
+setInterval(countdown, 1000);
+document.getElementById('wish').addEventListener('click', (e) => {
+  e.currentTarget.textContent = 'Wish sent';
+  scene?.celebrate(e.currentTarget.getBoundingClientRect());
+});
+
 const lenis = still ? null : new Lenis({ lerp: 0.1, anchors: true });
 
 // Words rise into place as each quote scrolls up the screen.
@@ -29,7 +51,7 @@ const quotes = still ? [] : $$('[data-words]').map((el) => {
   return { el, words: [...el.children], last: -1 };
 });
 
-const photos = $$('[data-occ]').map((el, i) => ({ el, box: el.parentElement, shape: el.dataset.occ, dir: el.closest('.flip') ? -1 : 1, hero: el.classList.contains('dp'), rx: 0, ry: 0 }));
+const photos = $$('[data-occ]').map((el, i) => ({ el, box: el.parentElement, shape: el.dataset.occ, dir: el.closest('.flip') ? -1 : 1, fixed: el.dataset.occ === 'circle' || el.dataset.occ === 'card', rx: 0, ry: 0 }));
 
 const mouse = { x: 0, y: 0, tx: 0, ty: 0 };
 if (matchMedia('(hover: hover)').matches) {
@@ -54,7 +76,7 @@ function updatePage() {
   }
   if (still) return;
   for (const ph of photos) {
-    if (ph.hero) continue;
+    if (ph.fixed) continue;
     const r = ph.box.getBoundingClientRect();
     if (r.bottom < -200 || r.top > H + 200) continue;
     const enter = ease(clamp((H - r.top) / (H * 0.8)));
